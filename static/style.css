@@ -1,0 +1,36 @@
+
+:root {
+    --white: #ffffff;
+    --off-white: #e5e5e5;
+    --transp-white-1: rgba(255, 255, 255, 0.25);
+    --transp-white-2: rgba(255, 255, 255, 0.18);
+    --blue-1: #62b8f5;
+    --blue-2: #4475ef;
+    --shadow: rgba(3, 46, 87, 0.2);
+}
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "poppins", sans-serif;
+}
+h1{
+    text-align: center;
+    color: rgb(5,41,51);
+    margin-bottom: 15px;
+}
+h2{
+    font-size: 2rem;
+}
+form{
+    display: grid;
+}
+
+
+body{
+    background-image: url();
+    background-size: cover;
+    background-repeat: no-repeat;
+    margin: 0;
+    width: 1920px;
+}
