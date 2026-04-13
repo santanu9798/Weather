@@ -1,38 +1,183 @@
+{% comment %} {% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://openweathermap.org/img/w/{{ icon }}.png" type="image/x-icon">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <title>Document</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap"
+        rel="stylesheet"
+    />
+</head>
+<body {% if exception_occurred %}
+    style="background-image: url('https://images.pexels.com/photos/3008509/pexels-photo-3008509.jpeg?auto=compress&cs=tinysrgb&w=1600');"
+{% else %}
+    style="background-image: url('{{ image_url }}');"
+    {% endif %}>
+<div class="container">
+    <h1 class="heading"style="text-align: center;">Weather App</h1>
+    
+    <form method="POST">
+        {% csrf_token %}
+        <input style="margin-left: 800px; text-align: center; margin-right: 800px;" type="text" name="city" placeholder="Enter City">
+        <button type="submit" class="btn" >Search</button>
+    </form>
+    <div class="weather">
+        <div class="left">
+        <h2 class="temp">{{ temp }}&#176; C</h2>
+        <h2 class="city">{{ city }}</h2>
+        </div>
+        <div class="right">
+        <div class="icon">
+            <p><img src="http://openweathermap.org/img/w/{{ icon }}.png" width="120px"></p>
+        </div>
+        <div class="condition">
+            <p>{{ description }}</p>
+            <p>{{ day }}</p>
+        </div>
+        </div>
+    </div>
+    </div>
+
+
+{% if exception_occurred %}
+    <script>
+        window.onload = function() {
+            alert("City information is not available to Weather API");
+        }
+    </script>
+{% endif %}
+
+</body>
+</html> {% endcomment %}
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-    <title>Document</title>
+    <title>Weather App</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
 <body>
+
+    <!-- Animated background layers -->
+    <div class="bg-overlay"></div>
+    <div class="particles">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+    </div>
+
     <div class="container">
-        <h1>Weather App</h1>
+        <div class="card">
+
+            <!-- Header -->
+            <div class="card-header">
+                <div class="weather-icon-top">🌤</div>
+                <h1 class="app-title">Weather App</h1>
+            </div>
+
+            <!-- Search Form -->
+            <form method="POST" action="{% url 'index' %}" class="search-form">
+                {% csrf_token %}
+                <div class="input-group">
+                    <input
+                        type="text"
+                        name="city"
+                        class="search-input"
+                        placeholder="Enter city name..."
+                        value="{{ city }}"
+                        autocomplete="off"
+                        required
+                    />
+                    <button type="submit" class="search-btn">
+                        <span class="btn-text">Search</span>
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Error Message -->
+            {% if error %}
+            <div class="error-box">
+                <span class="error-icon">⚠️</span>
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Weather Result -->
+            {% if weather_data %}
+            <div class="weather-result">
+                <div class="city-name">{{ weather_data.city }}</div>
+
+                <div class="temp-block">
+                    {% if weather_data.icon %}
+                    <img
+                        src="https://openweathermap.org/img/wn/{{ weather_data.icon }}@2x.png"
+                        alt="{{ weather_data.description }}"
+                        class="weather-icon"
+                    />
+                    {% endif %}
+                    <span class="temperature">{{ weather_data.temperature }}°C</span>
+                </div>
+
+                <div class="description">{{ weather_data.description }}</div>
+
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <span class="detail-icon">💧</span>
+                        <span class="detail-label">Humidity</span>
+                        <span class="detail-value">{{ weather_data.humidity }}%</span>
+                    </div>
+                    <div class="detail-divider"></div>
+                    <div class="detail-item">
+                        <span class="detail-icon">🌬️</span>
+                        <span class="detail-label">Wind</span>
+                        <span class="detail-value">{{ weather_data.wind_speed }} m/s</span>
+                    </div>
+                    <div class="detail-divider"></div>
+                    <div class="detail-item">
+                        <span class="detail-icon">🌡️</span>
+                        <span class="detail-label">Feels Like</span>
+                        <span class="detail-value">{{ weather_data.feels_like }}°C</span>
+                    </div>
+                </div>
+
+                <!-- 5-Day Forecast Grid -->
+                <div class="forecast-grid">
+                    {% for day in weather_data.forecast %}
+                    <div class="forecast-item">
+                        <span class="forecast-day">{{ day.day }}</span>
+                        <img
+                            src="https://openweathermap.org/img/wn/{{ day.icon }}.png"
+                            alt="{{ day.desc }}"
+                            class="forecast-icon"
+                        />
+                        <span class="forecast-temp">{{ day.temp }}°</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Default hint -->
+            {% if not weather_data and not error %}
+            <div class="hint-text">
+                <p>🌍 Search any city to get live weather</p>
+            </div>
+            {% endif %}
+
+        </div>
     </div>
 
-    <form method="POST">
-        {% csrf_token %}
-        <input type="text" name="city" placeholder="Enter city">
-        <button type="submit">Search</button>
-    </form>
-
-    <div class="weather">
-        <div class="left">
-            <h2>{{temp}} &#176; C</h2>
-            <h3>{{ city }}</h3>
-        </div>
-
-        <div class="right">
-            <div class="icon">
-                <p><img src="https://openweathermap.org/img/w/{{ icon }}.png" width="100px"></p>
-            </div>
-            <div class="condition">
-                <p>{{ description }}</p>
-                <p>{{ day }}</p>
-            </div>
-        </div>
-    </div>
+    <script src="{% static 'js/main.js' %}"></script>
 </body>
 </html>
